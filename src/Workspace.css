@@ -1,0 +1,90 @@
+.application-workspace {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #f4f6f8;
+}
+
+.workspace-navigation {
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 58px;
+    padding: 0 22px;
+    border-bottom: 1px solid #dfe4e9;
+    background: #fff;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.workspace-brand {
+    color: #35485a;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.workspace-navigation nav {
+    display: flex;
+    align-items: stretch;
+    gap: 5px;
+    height: 58px;
+}
+
+.workspace-navigation button {
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #475767;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.workspace-navigation button[aria-current="page"] {
+    border-bottom-color: #c84954;
+    color: #a63c46;
+    font-weight: 700;
+}
+
+.workspace-content {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+}
+
+.workspace-tab-panel {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.workspace-tab-panel[hidden] {
+    display: none;
+}
+
+.workspace-tab-panel > .luvelo-widget {
+    height: 100%;
+}
+
+@media (max-width: 580px) {
+    .workspace-navigation {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0;
+        padding: 8px 12px 0;
+    }
+
+    .workspace-navigation nav {
+        width: 100%;
+    }
+
+    .workspace-navigation button {
+        padding: 0 8px;
+        font-size: 12px;
+    }
+}

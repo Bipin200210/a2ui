@@ -1,0 +1,263 @@
+.luvelo-widget .lv-welcome-dashboard {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    background: #ffffff;
+}
+
+.luvelo-widget .lv-welcome-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: clamp(32px, 6vw, 72px) clamp(20px, 3.2vw, 38px) 24px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(20px, 3vw, 34px);
+}
+
+.luvelo-widget .lv-welcome-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(16px, 3vw, 32px);
+    min-height: clamp(190px, 28vw, 310px);
+}
+
+.luvelo-widget .lv-welcome-hero-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.luvelo-widget .lv-welcome-hero-copy h2 {
+    margin: 0 0 14px;
+    font-size: clamp(32px, 5.6vw, 60px);
+    font-weight: 800;
+    line-height: 1.25;
+    color: #111827;
+}
+
+.luvelo-widget .lv-welcome-hero-copy p {
+    margin: 0;
+    font-size: clamp(18px, 2.85vw, 31px);
+    line-height: 1.4;
+    color: #374151;
+}
+
+.luvelo-widget .lv-welcome-accent {
+    color: var(--luvelo-primary, #BE1230);
+    font-weight: 700;
+}
+
+.luvelo-widget .lv-welcome-hero-art {
+    flex: 0 1 42%;
+    min-width: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.luvelo-widget .lv-welcome-hero-art svg {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+}
+
+.luvelo-widget .lv-welcome-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: clamp(18px, 2.8vw, 34px);
+    font-weight: 700;
+    color: #111827;
+}
+
+.luvelo-widget .lv-welcome-heading-bar {
+    width: 8px;
+    height: clamp(28px, 3.4vw, 38px);
+    border-radius: 5px;
+    background: var(--luvelo-primary, #BE1230);
+}
+
+.luvelo-widget .lv-welcome-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.5vw, 16px);
+}
+
+.luvelo-widget .lv-welcome-prompt-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: clamp(8px, 1.3vw, 14px);
+    min-height: clamp(160px, 23vw, 245px);
+    padding: clamp(14px, 2.4vw, 26px) clamp(10px, 2vw, 22px);
+    border-radius: 22px;
+    border: 1px solid #FECDD3;
+    background: #FFF1F2;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+
+.luvelo-widget .lv-welcome-prompt-card:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--luvelo-primary, #BE1230);
+    background: #FFE4E6;
+    box-shadow: 0 4px 12px rgba(190, 18, 48, 0.12);
+}
+
+.luvelo-widget .lv-welcome-prompt-card:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.luvelo-widget .lv-welcome-prompt-icon {
+    color: var(--luvelo-primary, #BE1230);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.luvelo-widget .lv-welcome-prompt-icon svg {
+    width: clamp(36px, 5.5vw, 60px);
+    height: clamp(36px, 5.5vw, 60px);
+}
+
+.luvelo-widget .lv-welcome-prompt-title {
+    font-size: clamp(16px, 2.4vw, 28px);
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.25;
+}
+
+.luvelo-widget .lv-welcome-prompt-desc {
+    font-size: clamp(13px, 2.1vw, 24px);
+    color: #4B5563;
+    line-height: 1.3;
+}
+
+.luvelo-widget .lv-welcome-assistant-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(14px, 2.2vw, 24px);
+    margin-top: clamp(8px, 1.3vw, 14px);
+}
+
+.luvelo-widget .lv-welcome-assistant-avatar {
+    flex: 0 0 clamp(52px, 7.8vw, 80px);
+    width: clamp(52px, 7.8vw, 80px);
+    height: clamp(52px, 7.8vw, 80px);
+    border-radius: 50%;
+    background: var(--luvelo-primary, #BE1230);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.luvelo-widget .lv-welcome-assistant-bubble {
+    max-width: 700px;
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    border-radius: 24px;
+    padding: clamp(16px, 2.2vw, 24px) clamp(18px, 2.5vw, 28px);
+    font-size: clamp(16px, 2.5vw, 28px);
+    line-height: 1.35;
+    color: #1F2937;
+}
+
+.luvelo-widget .lv-welcome-assistant-time {
+    margin-top: 8px;
+    margin-left: 2px;
+    font-size: clamp(13px, 1.7vw, 18px);
+    color: #6B7280;
+}
+
+.luvelo-widget .lv-welcome-bottom {
+    flex-shrink: 0;
+    padding: 18px clamp(18px, 2.6vw, 28px) 20px;
+    border-top: 1px solid #F1F5F9;
+    background: #ffffff;
+}
+
+@media (max-width: 440px) {
+    .luvelo-widget .lv-welcome-body {
+        padding: 24px 16px 18px;
+        gap: 20px;
+    }
+
+    .luvelo-widget .lv-welcome-hero {
+        min-height: 0;
+        gap: 8px;
+    }
+
+    .luvelo-widget .lv-welcome-hero-copy h2 {
+        font-size: clamp(25px, 7vw, 32px);
+    }
+
+    .luvelo-widget .lv-welcome-hero-copy p {
+        font-size: clamp(15px, 4vw, 18px);
+    }
+
+    .luvelo-widget .lv-welcome-hero-art {
+        flex-basis: 38%;
+        min-width: 110px;
+    }
+
+    .luvelo-widget .lv-welcome-section-heading {
+        font-size: 18px;
+    }
+
+    .luvelo-widget .lv-welcome-heading-bar {
+        width: 5px;
+        height: 24px;
+    }
+
+    .luvelo-widget .lv-welcome-cards-grid {
+        gap: 6px;
+    }
+
+    .luvelo-widget .lv-welcome-prompt-card {
+        min-height: 136px;
+        padding: 10px 6px;
+        border-radius: 14px;
+    }
+
+    .luvelo-widget .lv-welcome-prompt-title {
+        font-size: 12px;
+    }
+
+    .luvelo-widget .lv-welcome-prompt-desc {
+        font-size: 10px;
+    }
+
+    .luvelo-widget .lv-welcome-hero-art svg {
+        width: 100%;
+    }
+
+    .luvelo-widget .lv-welcome-assistant-avatar {
+        flex-basis: 42px;
+        width: 42px;
+        height: 42px;
+    }
+
+    .luvelo-widget .lv-welcome-assistant-avatar svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .luvelo-widget .lv-welcome-assistant-bubble {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+
+    .luvelo-widget .lv-welcome-bottom {
+        padding: 12px 12px 14px;
+    }
+}

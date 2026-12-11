@@ -1,0 +1,263 @@
+.contract-validation {
+    width: min(1280px, 100%);
+    margin: 0 auto;
+    padding: 32px;
+    color: #17212b;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.validation-heading {
+    margin-bottom: 24px;
+}
+
+.validation-heading h1 {
+    margin: 4px 0 8px;
+    font-size: clamp(24px, 4vw, 34px);
+    line-height: 1.2;
+}
+
+.validation-heading p {
+    margin: 0;
+    color: #526170;
+}
+
+.validation-eyebrow {
+    color: #a53d48 !important;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.validation-upload-card,
+.validation-results,
+.validation-inventory {
+    margin-bottom: 20px;
+    padding: 22px;
+    border: 1px solid #dfe5eb;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(27, 39, 51, 0.04);
+}
+
+.validation-card-title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.validation-card-title h2,
+.validation-inventory h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+}
+
+.validation-card-title p {
+    margin: 0;
+    color: #647282;
+    font-size: 14px;
+}
+
+.validation-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.validation-file-picker {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #e1e6eb;
+    border-radius: 9px;
+    background: #f9fafb;
+}
+
+.validation-file-picker > label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.validation-file-picker > p {
+    margin: 0 0 12px;
+    color: #657382;
+    font-size: 13px;
+}
+
+.validation-file-picker input {
+    display: block;
+    max-width: 100%;
+    font-size: 13px;
+}
+
+.validation-file-list {
+    max-height: 150px;
+    overflow: auto;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.validation-file-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-top: 1px solid #e8ebef;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.validation-file-list small {
+    flex-shrink: 0;
+    color: #687584;
+}
+
+.validation-security-note {
+    margin: 14px 0 0;
+    color: #677482;
+    font-size: 12px;
+}
+
+.validation-primary-button,
+.validation-download-actions button {
+    min-height: 40px;
+    padding: 9px 14px;
+    border: 1px solid #b33f4a;
+    border-radius: 7px;
+    background: #c84954;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.validation-primary-button:disabled,
+.validation-download-actions button:disabled {
+    border-color: #b6bec7;
+    background: #b6bec7;
+    cursor: not-allowed;
+}
+
+.validation-download-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.validation-download-actions .validation-secondary-button {
+    border-color: #bdc7d0;
+    background: #fff;
+    color: #253444;
+}
+
+.validation-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.validation-stat {
+    min-height: 76px;
+    padding: 14px;
+    border: 1px solid #e1e7ed;
+    border-radius: 8px;
+    background: #fafbfc;
+}
+
+.validation-stat span,
+.validation-stat strong {
+    display: block;
+}
+
+.validation-stat span {
+    margin-bottom: 7px;
+    color: #667382;
+    font-size: 12px;
+}
+
+.validation-stat strong {
+    font-size: 21px;
+}
+
+.validation-table-scroll {
+    width: 100%;
+    overflow: auto;
+}
+
+.validation-inventory table {
+    width: 100%;
+    min-width: 1040px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.validation-inventory th,
+.validation-inventory td {
+    padding: 10px 9px;
+    border: 1px solid #e1e6eb;
+    text-align: left;
+    vertical-align: top;
+}
+
+.validation-inventory th {
+    background: #f3f5f7;
+    font-weight: 700;
+}
+
+.validation-error,
+.validation-warning {
+    margin: 12px 0 0;
+    padding: 11px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.validation-error {
+    border: 1px solid #e5a5a9;
+    background: #fff2f3;
+    color: #8c252c;
+}
+
+.validation-banner {
+    margin-top: 14px;
+}
+
+.validation-warning {
+    border: 1px solid #e9c982;
+    background: #fff9e9;
+    color: #76550e;
+}
+
+.validation-processing {
+    padding: 14px;
+    color: #384b5e;
+}
+
+@media (max-width: 760px) {
+    .contract-validation {
+        padding: 18px 12px;
+    }
+
+    .validation-upload-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .validation-card-title {
+        flex-direction: column;
+    }
+
+    .validation-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .validation-download-actions {
+        justify-content: flex-start;
+    }
+}
