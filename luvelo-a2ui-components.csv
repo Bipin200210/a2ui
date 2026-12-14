@@ -9,3 +9,8 @@ KeyValueList,Data,Clean aligned key-value pairs list with optional status tags,"
 Chart (Donut),Chart,SVG donut chart with center total label percentage legend and crimson palette,"Show the patient's medication adherence breakdown as a donut chart."
 Chart (Pie),Chart,SVG pie chart with proportional slices and percentage legend,"Show the distribution of visit types as a pie chart."
 Chart (Bar),Chart,Horizontal bar chart with value labels and percentage-filled tracks,"Compare the patient's blood glucose readings across recent visits as a bar chart."
+Tabs,Navigation,Tabbed pill navigation switching cleanly between content panels and key-value rows,"Show the patient's pre-op and post-op surgery notes in tabs."
+ProgressBar,Metrics,Horizontal progress bars with numeric values units and status-colored tracks,"Show the patient's care plan goal completion and medication adherence progress bars."
+Wizard,Workflow,Interactive multi-step wizard with numbered step pills step content panel and Previous/Next navigation,"Walk me step by step through the patient's pre-surgery preparation checklist."
+
+
