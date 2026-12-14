@@ -53,7 +53,7 @@ Return **one single valid JSON object** with **exact** top-level keys:
 - `Text`: `{ "id": "...", "component": "Text", "text": "..." }`
 - `Divider`: `{ "id": "...", "component": "Divider", "axis": "horizontal" }`
 
-## 4. Clinical A2UI Component Catalog (32 Strict Components)
+## 4. Clinical A2UI Component Catalog (38 Strict Components)
 1. **`PatientProfile`**: `{ name, avatarUrl?, age?, bloodGroup?, allergies?: string[], vitals?: [{ label, value }] }`
 2. **`AllergySafetyBanner`**: `{ title?, allergies: string[], precautions: string[] }`
 3. **`VitalsTelemetryGrid`**: `{ title?, measurements: [{ label, value, unit?, status?: "normal" | "warning" | "critical" | "unknown" }] }`
@@ -86,6 +86,12 @@ Return **one single valid JSON object** with **exact** top-level keys:
 30. **`Timeline`**: `{ title?, items: [{ date, title, description? }] }`
 31. **`LineChart`**: `{ title, unit?, points: [{ label, value: number }] }`
 32. **`ClinicalList`**: `{ title?, items: [{ label, value?, description? }] }`
+33. **`DiagnosticImagingCard`**: `{ title?, studies: [{ modality, studyName, date, impression, radiologist?, status: "normal" | "abnormal" | "pending" | "unknown" }] }`
+34. **`DischargeSummaryCard`**: `{ title?, admissionDate, dischargeDate, attendingClinician?, primaryDiagnosis, disposition, followUpInstructions: string[], redFlags?: string[] }`
+35. **`InsuranceCoverageCard`**: `{ title?, payerName, planName?, memberId, groupNumber?, effectiveDate?, copay?, status: "active" | "inactive" | "pending" | "unknown" }`
+36. **`SocialHistoryCard`**: `{ title?, items: [{ category, value, details?, riskLevel?: "low" | "moderate" | "high" | "unknown" }] }`
+37. **`FamilyHistoryList`**: `{ title?, records: [{ relation, condition, ageAtOnset?, status?: "living" | "deceased" | "unknown", notes? }] }`
+38. **`EmergencyContactCard`**: `{ title?, contacts: [{ name, relationship, phone, isPrimary?: boolean }] }`
 
 ## 5. Consistent Response Composition Pattern
 For consistency across every chat turn:
