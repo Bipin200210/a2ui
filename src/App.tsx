@@ -567,6 +567,14 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
     );
 }
 
+function PatientHealthIdContext({ healthId }: { healthId: string }) {
+    useAgentContext({
+        description: "Current patient Health ID from the OutSystems screen (PatientHealthId). Use it for every patient lookup.",
+        value: healthId ? JSON.stringify({ PatientHealthId: healthId }) : "No patient Health ID provided.",
+    });
+    return null;
+}
+
 function OpenGenerativeUiRoutingContext() {
     const prompt = useMemo(() => getOpenGenerativeUiPrompt(), []);
     useAgentContext({
@@ -1154,6 +1162,7 @@ export default function App({
         >
             <ClinicalContext />
             <OpenGenerativeUiRoutingContext />
+            <PatientHealthIdContext healthId={screenPatientHealthId} />
 
             <ChatErrorBoundary mode={mode} hideHeader={hideHeader}>
                 <LuveloChat

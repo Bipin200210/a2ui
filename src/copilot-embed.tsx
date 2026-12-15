@@ -15,7 +15,14 @@ interface MountedRoot {
     root: Root;
 }
 
-const roots = new Map<string, MountedRoot>();
+interface AppRoot extends MountedRoot {
+    options: MountOptions;
+    patientHealthId: string;
+}
+
+let currentHealthId = "";
+
+const roots = new Map<string, AppRoot>();
 const validationRoots = new Map<string, MountedRoot>();
 
 function resolveTargetContainer(containerId: string): HTMLElement | null {
@@ -50,18 +57,51 @@ export function mount(
         return;
     }
 
-    // Normalize PatientHealthId
+    const normalizedPatientHealthId =
+        (patientHealthId ?? "").toString().trim() || currentHealthId;
+    if (normalizedPatientHealthId) currentHealthId = normalizedPatientHealthId;
+    const rootKey = container.id || targetId;
+    const element = renderApp(container, normalizedPatientHealthId, options);
 
-    const normalizedPatientHealthId = patientHealthId.trim();
+    const existingRoot = roots.get(rootKey);
+
+    if (existingRoot) {
+        if (existingRoot.container === container && container.isConnected) {
+            existingRoot.options = options;
+            existingRoot.patientHealthId = normalizedPatientHealthId;
+            existingRoot.root.render(element);
+            return;
+        }
+
+        existingRoot.root.unmount();
+        roots.delete(rootKey);
+    }
+
+    const root = createRoot(container);
+
+    roots.set(rootKey, {
+        container,
+        root,
+        options,
+        patientHealthId: normalizedPatientHealthId,
+    });
+
+    root.render(element);
+}
+
+function renderApp(
+    container: HTMLElement,
+    patientHealthId: string,
+    options: MountOptions
+) {
     const resolvedMode = options.mode ?? "embedded";
     const resolvedHideHeader =
         options.hideHeader ?? Boolean(container.closest(".ca-panel"));
-    const rootKey = container.id || targetId;
 
-    const element = (
+    return (
         <App
-            key={`${normalizedPatientHealthId}:${resolvedMode}:${options.transport ?? ""}:${options.agentId ?? ""}:${options.cloudUrl ?? ""}`}
-            patientHealthId={normalizedPatientHealthId}
+            key={`${patientHealthId}:${resolvedMode}:${options.transport ?? ""}:${options.agentId ?? ""}:${options.cloudUrl ?? ""}`}
+            patientHealthId={patientHealthId}
             mode={resolvedMode}
             transport={options.transport}
             publicApiKey={options.publicApiKey}
@@ -71,30 +111,38 @@ export function mount(
             hideHeader={resolvedHideHeader}
         />
     );
+}
 
+export function setHealthId(
+    healthId: unknown,
+    containerId?: string
+): void {
+    const normalized =
+        healthId === null || healthId === undefined
+            ? ""
+            : String(healthId).trim();
 
-    // Update an existing React application
+    currentHealthId = normalized;
 
-    const existingRoot = roots.get(rootKey);
-
-    if (existingRoot) {
-        if (existingRoot.container === container && container.isConnected) {
-            existingRoot.root.render(element);
-            return;
-        }
-
-        existingRoot.root.unmount();
-        roots.delete(rootKey);
+    const current = window.LuveloClinicalContext;
+    if (current) {
+        setContext({ ...current, patientHealthId: normalized });
     }
 
+    const targetKey = containerId?.trim();
+    for (const [key, entry] of roots) {
+        if (targetKey && key !== targetKey) continue;
+        if (!entry.container.isConnected) continue;
+        if (entry.patientHealthId === normalized) continue;
+        entry.patientHealthId = normalized;
+        entry.root.render(
+            renderApp(entry.container, normalized, entry.options)
+        );
+    }
+}
 
-    // Create a new React application
-
-    const root = createRoot(container);
-
-    roots.set(rootKey, { container, root });
-
-    root.render(element);
+export function getHealthId(): string {
+    return currentHealthId;
 }
 
 export function mountValidation(containerId: string) {
@@ -144,6 +192,8 @@ export function setContext(
     const nextContext: ClinicalApplicationContext = {
         ...DEFAULT_CLINICAL_CONTEXT,
         ...context,
+        patientHealthId:
+            context.patientHealthId?.toString().trim() || currentHealthId,
         data: context.data ?? {},
     };
 
