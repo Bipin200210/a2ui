@@ -4,7 +4,6 @@ import {
     DEFAULT_CLINICAL_CONTEXT,
     type ClinicalApplicationContext,
 } from "./ClinicalContext.types";
-import { getOpenGenerativeUiPrompt } from "./openGenerativeUiPrompt";
 import ContractValidation from "./components/ContractValidation";
 
 export type MountOptions = Omit<AppProps, "patientHealthId">;
@@ -203,13 +202,6 @@ export function setContext(
             detail: nextContext,
         })
     );
-}
-
-
-// Return the Open Generative UI routing prompt for backend / CopilotKit Cloud agent setup
-
-export function getOpenUIPrompt(): string {
-    return getOpenGenerativeUiPrompt();
 }
 
 

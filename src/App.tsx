@@ -17,8 +17,6 @@ import {
     CopilotChatView,
     CopilotChatMessageView,
     CopilotChatAttachmentQueue,
-    OpenGenerativeUIActivityType,
-    OpenGenerativeUIContentSchema,
     useAgent,
     useAgentContext,
     useCopilotKit,
@@ -31,8 +29,10 @@ import {
     sanitizeDiagnosticMessage,
     type TransportMode,
 } from "./transport";
-import { getOpenGenerativeUiDesignSkill, getOpenGenerativeUiPrompt } from "./openGenerativeUiPrompt";
-import LuveloOpenGenerativeUIActivity from "./open-gen-ui/LuveloOpenGenUIRenderer";
+import { luveloA2uiCatalog } from "./a2ui/catalog";
+import A2UISkeleton from "./a2ui/A2UISkeleton";
+import A2UIMessage, { readA2UIEnvelope, type A2UIEnvelope } from "./a2ui/A2UIMessage";
+import { looksLikeA2UIEnvelope, readA2UIFallbackText } from "./a2ui/envelope";
 import ClinicalContext from "./ClinicalContext";
 import { useClinicalContext } from "./useClinicalContext";
 import PatientContextCard from "./components/PatientContextCard";
@@ -410,6 +410,8 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
         | { kind: "followup"; key: string; content: string; originalDescription: string }
         | { kind: "answers"; key: string; content: string }
         | { kind: "medical"; key: string; content: string }
+        | { kind: "a2ui"; key: string; envelope: A2UIEnvelope }
+        | { kind: "a2ui-loading"; key: string }
     > = [];
     let pending: ChatMessage[] = [];
     const flush = () => {
@@ -465,6 +467,24 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
             return;
         }
 
+        const envelope = isLocalReply ? null : readA2UIEnvelope(message.content);
+        if (envelope) {
+            flush();
+            rows.push({ kind: "a2ui", key: message.id, envelope });
+            return;
+        }
+        // A broken or unsupported A2UI reply: show its plain-text fallback, never raw JSON.
+        // While the reply is still streaming, show a skeleton instead of partial JSON.
+        if (!isLocalReply && message.role === "assistant" && looksLikeA2UIEnvelope(message.content)) {
+            flush();
+            if (isRunning && index === messages.length - 1) {
+                rows.push({ kind: "a2ui-loading", key: message.id });
+            } else {
+                pending.push({ ...message, content: readA2UIFallbackText(message.content) });
+            }
+            return;
+        }
+
         const parsed = getDisplayResponse(message.content);
 
         if (parsed.apiName === "medicalquestion" && parsed.cleanContent) {
@@ -494,7 +514,7 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
     // Hidden hypothesis requests and tool acknowledgements do not trigger this.
     let latestResponseId: string | undefined;
     for (const row of rows) {
-        if (row.kind === "diagnosis" || row.kind === "medical" || row.kind === "followup") {
+        if (row.kind === "diagnosis" || row.kind === "medical" || row.kind === "followup" || row.kind === "a2ui") {
             latestResponseId = row.key;
         } else if (row.kind === "messages") {
             for (const message of row.messages) {
@@ -537,6 +557,10 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
                             <MedicalQuestionResults content={row.content} />
                         ) : row.kind === "answers" ? (
                             <FollowUpAnswersBubble content={row.content} />
+                        ) : row.kind === "a2ui" ? (
+                            <A2UIMessage envelope={row.envelope} />
+                        ) : row.kind === "a2ui-loading" ? (
+                            <A2UISkeleton />
                         ) : row.kind === "followup" ? (
                             <FollowUpQuestions content={row.content} originalDescription={row.originalDescription} onSubmitClinical={submitClinical} />
                         ) : (
@@ -571,15 +595,6 @@ function PatientHealthIdContext({ healthId }: { healthId: string }) {
     useAgentContext({
         description: "Current patient Health ID from the OutSystems screen (PatientHealthId). Use it for every patient lookup.",
         value: healthId ? JSON.stringify({ PatientHealthId: healthId }) : "No patient Health ID provided.",
-    });
-    return null;
-}
-
-function OpenGenerativeUiRoutingContext() {
-    const prompt = useMemo(() => getOpenGenerativeUiPrompt(), []);
-    useAgentContext({
-        description: "Open Generative UI routing instructions (generateSandboxedUi only)",
-        value: prompt,
     });
     return null;
 }
@@ -781,21 +796,9 @@ function LuveloChat({
 
     return (
         <div className={widgetClassName}>
-            {!isEmbedded && (
-                <button
-                    type="button"
-                    className="luvelo-launcher"
-                    onClick={() => {
-                        if (isOpen) setIsExpanded(false);
-                        setIsOpen(!isOpen);
-                    }}
-                    aria-label={isOpen ? "Minimize Luvelo AI" : "Open Luvelo AI"}
-                    aria-expanded={isOpen}
-                >
-                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M12 21s-8.5-5.3-8.5-12A4.5 4.5 0 0 1 12 6.4 4.5 4.5 0 0 1 20.5 9c0 6.7-8.5 12-8.5 12Z" />
-                        <path d="m8.8 12.3 2 2 4.6-5" />
-                    </svg>
+            {!isEmbedded && !isOpen && (
+                <button type="button" className="luvelo-launcher" onClick={() => setIsOpen(true)} aria-label="Open Luvelo AI">
+                    L
                 </button>
             )}
             <div
@@ -804,36 +807,20 @@ function LuveloChat({
             >
                 {!hideHeader && (
                     <header className="luvelo-header">
-                        <div className="luvelo-avatar" aria-hidden="true">
-                            {isEmbedded ? (
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                                    <path d="M12 8v5M9.5 10.5h5" />
-                                </svg>
-                            ) : (
-                                <svg width="100%" height="100%" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M24 41S6 29.8 6 16.5A9.5 9.5 0 0 1 24 12a9.5 9.5 0 0 1 18 4.5C42 29.8 24 41 24 41Z" />
-                                    <path d="m17 24 4.5 4.5L32 18" />
-                                </svg>
-                            )}
+                        <div className="luvelo-avatar">
+                            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M6 3v2M10 3v2" />
+                                <path d="M4 5h8v4a4 4 0 0 1-8 0V5Z" />
+                                <path d="M8 13v3a5 5 0 0 0 10 0v-3" />
+                                <circle cx="18" cy="10" r="3" />
+                            </svg>
                         </div>
                         <div className="luvelo-brand">
-                            {isEmbedded ? (
-                                <div className="luvelo-title">Luvelo &nbsp;|&nbsp; ✨ Patient Care Assistant</div>
-                            ) : (
-                                <>
-                                    <span className="luvelo-brand-name">Luvelo</span>
-                                    <span className="luvelo-brand-divider" aria-hidden="true" />
-                                    <span className="luvelo-brand-sparkles" aria-hidden="true">
-                                        <svg width="42" height="42" viewBox="0 0 32 32" fill="currentColor">
-                                            <path d="M13 1.5 16.2 11l9.3 3.2-9.3 3.2L13 27l-3.2-9.6L.5 14.2 9.8 11 13 1.5Z" />
-                                            <path d="m25 3 1.6 4.4L31 9l-4.4 1.6L25 15l-1.6-4.4L19 9l4.4-1.6L25 3Z" />
-                                            <path d="m25 19 1.6 4.4L31 25l-4.4 1.6L25 31l-1.6-4.4L19 25l4.4-1.6L25 19Z" />
-                                        </svg>
-                                    </span>
-                                    <span className="luvelo-title">Patient Care Assistant</span>
-                                </>
-                            )}
+                            <div className="luvelo-title">Luvelo AI</div>
+                            <div className="luvelo-subtitle">
+                                <span className="luvelo-status" aria-hidden="true" />
+                                Clinical Assistant
+                            </div>
                         </div>
                         {hasPatientContext && patient && (
                             <button type="button" className="lv-patient-header-profile"
@@ -852,34 +839,11 @@ function LuveloChat({
                             </button>
                         )}
                         {!isEmbedded && (
-                            <>
-                                <button
-                                    type="button"
-                                    className="luvelo-header-action"
-                                    onClick={() => setIsExpanded(expanded => !expanded)}
-                                    aria-label={isExpanded ? "Restore chatbot size" : "Expand chatbot"}
-                                    title={isExpanded ? "Restore" : "Expand"}
-                                >
-                                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                        {isExpanded
-                                            ? <path d="M8 3v5H3M16 21v-5h5M3 8l6-6m12 14-6 6" />
-                                            : <path d="M15 3h6v6M9 21H3v-6m18-12-7 7M3 21l7-7" />}
-                                    </svg>
-                                </button>
-                                <button
-                                    type="button"
-                                    className="luvelo-collapse luvelo-header-action"
-                                    onClick={() => {
-                                        setIsOpen(false);
-                                        setIsExpanded(false);
-                                    }}
-                                    aria-label="Close chatbot"
-                                >
-                                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                                        <path d="m6 6 12 12M18 6 6 18" />
-                                    </svg>
-                                </button>
-                            </>
+                            <button type="button" className="luvelo-collapse" onClick={() => { setIsOpen(false); setIsExpanded(false); }} aria-label="Minimize chatbot">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </button>
                         )}
                     </header>
                 )}
@@ -918,7 +882,7 @@ function LuveloChat({
                                 console.error("[CopilotKit] Attachment upload failed:", error.message);
                             },
                         }}
-                        labels={{ chatInputPlaceholder: 'Type your request, e.g., "Show medical history for John Doe"...' }}
+                        labels={{ chatInputPlaceholder: "Ask Luvelo AI anything..." }}
                         welcomeScreen={({ input, suggestionView }) => (
                             <WelcomeScreen
                                 disabled={isProcessing || quickActionRunning || agent.isRunning}
@@ -1044,11 +1008,32 @@ export default function App({
             }),
         [transport, publicApiKey, agentId, cloudUrl]
     );
+    const { context: applicationContext } = useClinicalContext();
     const buildOutgoingPrefix = useCallback(() => {
-        return screenPatientHealthId
-            ? "[SCREEN_PATIENT_CONTEXT]" + JSON.stringify({ PatientHealthId: screenPatientHealthId }) + "[/SCREEN_PATIENT_CONTEXT]\n\n"
+        // The agent only reads the message text, so the screen context must
+        // travel inside it. Always send [APPLICATION_CONTEXT]; add the patient
+        // block whenever a Health ID is known (mount arg, setHealthId or setContext).
+        const ctx = applicationContext as unknown as Record<string, unknown>;
+        const healthId =
+            screenPatientHealthId ||
+            String(ctx?.patientHealthId ?? "").trim();
+        const appBlock =
+            "[APPLICATION_CONTEXT]" +
+            JSON.stringify({
+                source: ctx?.source ?? "OutSystems",
+                application: ctx?.application ?? "",
+                screen: ctx?.screen ?? "",
+                screenTitle: ctx?.screenTitle ?? "",
+                activeTab: ctx?.activeTab ?? "",
+                PatientHealthId: healthId || null,
+                data: ctx?.data ?? {},
+            }) +
+            "[/APPLICATION_CONTEXT]\n";
+        const patientBlock = healthId
+            ? "[SCREEN_PATIENT_CONTEXT]" + JSON.stringify({ PatientHealthId: healthId }) + "[/SCREEN_PATIENT_CONTEXT]\n"
             : "";
-    }, [screenPatientHealthId]);
+        return appBlock + patientBlock + "\n";
+    }, [screenPatientHealthId, applicationContext]);
     const normalizeMessages: MessageFilter = useCallback((messages) => {
         let lastUserIndex = -1;
         for (let i = messages.length - 1; i >= 0; i--) {
@@ -1082,18 +1067,8 @@ export default function App({
             };
         });
     }, [buildOutgoingPrefix]);
-    const openGenerativeUiConfig = useMemo(
-        () => ({ designSkill: getOpenGenerativeUiDesignSkill() }),
-        []
-    );
-    const activityRenderers = useMemo(
-        () => [
-            {
-                activityType: OpenGenerativeUIActivityType,
-                content: OpenGenerativeUIContentSchema,
-                render: LuveloOpenGenerativeUIActivity,
-            },
-        ],
+    const a2uiConfig = useMemo(
+        () => ({ catalog: luveloA2uiCatalog, includeSchema: true, loadingComponent: A2UISkeleton }),
         []
     );
     const [cloudError, setCloudError] = useState("");
@@ -1157,11 +1132,9 @@ export default function App({
             agentId={config.agentId}
             messageFilter={normalizeMessages}
             onError={handleProviderError}
-            openGenerativeUI={openGenerativeUiConfig}
-            renderActivityMessages={activityRenderers}
+            a2ui={a2uiConfig}
         >
             <ClinicalContext />
-            <OpenGenerativeUiRoutingContext />
             <PatientHealthIdContext healthId={screenPatientHealthId} />
 
             <ChatErrorBoundary mode={mode} hideHeader={hideHeader}>

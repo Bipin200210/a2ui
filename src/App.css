@@ -1,7 +1,7 @@
 
 .luvelo-widget {
-    --luvelo-primary: #BE1230;
-    --luvelo-primary-dark: #9F1239;
+    --luvelo-primary: #d24d57;
+    --luvelo-primary-dark: #bf414b;
 
     font-family: "Segoe UI", Arial, sans-serif;
 }
@@ -10,14 +10,16 @@
 
 .luvelo-widget .luvelo-launcher {
     position: fixed;
-    right: 40px;
-    bottom: 74px;
-    width: 92px;
-    height: 92px;
+    right: 28px;
+    bottom: 28px;
+    width: 62px;
+    height: 62px;
     border: none;
     border-radius: 50%;
     background: var(--luvelo-primary);
     color: #ffffff;
+    font-size: 25px;
+    font-weight: 700;
     cursor: pointer;
     z-index: 9999;
 
@@ -25,8 +27,7 @@
     align-items: center;
     justify-content: center;
 
-    border: 4px solid #ffffff;
-    box-shadow: 0 8px 28px rgba(30, 20, 40, 0.2);
+    box-shadow: 0 8px 28px rgba(210, 77, 87, 0.3);
     transition: transform 0.2s, background 0.2s;
 }
 
@@ -39,23 +40,20 @@
 
 .luvelo-widget .luvelo-panel {
     position: fixed;
-    top: 60px;
-    right: 20px;
-    bottom: 186px;
-    left: 20px;
+    right: 28px;
+    bottom: 28px;
 
-    width: auto;
-    height: auto;
-    max-width: none;
-    max-height: none;
-    transform-origin: bottom right;
+    width: 485px;
+    height: 100%;
+
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 40px);
 
     display: flex;
     flex-direction: column;
 
     background: #ffffff;
-    border: 1px solid var(--luvelo-primary);
-    border-radius: 32px;
+    border-radius: 20px;
     overflow: hidden;
 
     box-shadow: 0 12px 45px rgba(30, 20, 40, 0.15);
@@ -74,28 +72,20 @@
 .luvelo-widget .luvelo-closed {
     visibility: hidden;
     opacity: 0;
-    transform: translateY(15px) scale(0.92);
+    transform: translateY(15px);
     pointer-events: none;
-}
-
-.luvelo-widget .luvelo-expanded {
-    top: 16px;
-    right: 16px;
-    bottom: 16px;
-    left: 16px;
-    transform-origin: center;
 }
 
 /* Header */
 
-.luvelo-widget:not(.luvelo-embedded) .luvelo-header {
-    height: clamp(68px, 9.8vw, 102px);
+.luvelo-widget .luvelo-header {
+    height: 68px;
     min-height: 68px;
-    padding: 12px clamp(20px, 3.8vw, 40px);
+    padding: 12px 18px;
 
     display: flex;
     align-items: center;
-    gap: clamp(10px, 1.8vw, 20px);
+    gap: 12px;
 
     background: var(--luvelo-primary);
     color: #ffffff;
@@ -104,52 +94,28 @@
     flex-shrink: 0;
 }
 
-.luvelo-widget:not(.luvelo-embedded) .luvelo-avatar {
-    width: clamp(40px, 5.5vw, 58px);
-    height: clamp(40px, 5.5vw, 58px);
+.luvelo-widget .luvelo-avatar {
+    width: 38px;
+    height: 38px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    flex: 0 0 auto;
-    border-radius: 0;
-    background: transparent;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
     color: #ffffff;
 }
 
-.luvelo-widget:not(.luvelo-embedded) .luvelo-brand {
-    display: flex;
-    align-items: center;
-    flex: 1 1 auto;
+.luvelo-widget .luvelo-brand {
+    flex: 1;
     min-width: 0;
-    gap: clamp(12px, 2.4vw, 26px);
 }
 
-.luvelo-widget:not(.luvelo-embedded) .luvelo-brand-name,
-.luvelo-widget:not(.luvelo-embedded) .luvelo-title {
-    font-size: clamp(20px, 3.1vw, 34px);
+.luvelo-widget .luvelo-title {
+    font-size: 15px;
     font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.luvelo-widget:not(.luvelo-embedded) .luvelo-brand-divider {
-    width: 2px;
-    height: clamp(30px, 4vw, 44px);
-    flex: 0 0 auto;
-    background: rgba(255, 255, 255, 0.9);
-}
-
-.luvelo-widget:not(.luvelo-embedded) .luvelo-brand-sparkles {
-    display: flex;
-    flex: 0 0 auto;
-    color: #ffffff;
-}
-
-.luvelo-widget:not(.luvelo-embedded) .luvelo-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.5;
 }
 
 .luvelo-widget .luvelo-subtitle {
@@ -172,8 +138,8 @@
 /* Minimize button */
 
 .luvelo-widget .luvelo-collapse {
-    width: clamp(40px, 5vw, 54px);
-    height: clamp(40px, 5vw, 54px);
+    width: 36px;
+    height: 36px;
 
     display: flex;
     align-items: center;
@@ -186,23 +152,7 @@
     cursor: pointer;
 }
 
-.luvelo-widget .luvelo-header-action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: clamp(40px, 5vw, 54px);
-    height: clamp(40px, 5vw, 54px);
-    flex: 0 0 auto;
-    padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: #ffffff;
-    cursor: pointer;
-}
-
-.luvelo-widget .luvelo-collapse:hover,
-.luvelo-widget .luvelo-header-action:hover {
+.luvelo-widget .luvelo-collapse:hover {
     background: rgba(255, 255, 255, 0.15);
 }
 
@@ -228,14 +178,14 @@
 /* CopilotKit theme */
 
 .luvelo-widget [data-copilotkit] {
-    --primary: #BE1230;
+    --primary: #d24d57;
     --primary-foreground: #ffffff;
     --background: #ffffff;
     --foreground: #222222;
     --muted: #f5f5f7;
     --muted-foreground: #777777;
     --border: #dedce3;
-    --ring: #BE1230;
+    --ring: #d24d57;
     --radius: 0.8rem;
 
     height: 100%;
@@ -395,17 +345,17 @@
    CHAT INPUT TYPOGRAPHY
 ========================================= */
 
-.luvelo-widget:not(.luvelo-embedded) .luvelo-chat-body textarea,
-.luvelo-widget:not(.luvelo-embedded) .luvelo-chat-body input,
-.luvelo-widget:not(.luvelo-embedded) .luvelo-chat-body [contenteditable="true"] {
+.luvelo-widget .luvelo-chat-body textarea,
+.luvelo-widget .luvelo-chat-body input,
+.luvelo-widget .luvelo-chat-body [contenteditable="true"] {
     font-family: "Segoe UI", Arial, sans-serif !important;
-    font-size: clamp(16px, 2.4vw, 24px) !important;
-    line-height: 1.35 !important;
+    font-size: 12px !important;
+    line-height: 18px !important;
 }
 
-.luvelo-widget:not(.luvelo-embedded) .luvelo-chat-body textarea::placeholder,
-.luvelo-widget:not(.luvelo-embedded) .luvelo-chat-body input::placeholder {
-    font-size: clamp(16px, 2.4vw, 24px) !important;
+.luvelo-widget .luvelo-chat-body textarea::placeholder,
+.luvelo-widget .luvelo-chat-body input::placeholder {
+    font-size: 12px !important;
     color: #777777;
 }
 
@@ -462,7 +412,7 @@
 
 .luvelo-widget .lv-attachment-button:hover {
     background: #fcebed;
-    color: #BE1230;
+    color: #d24d57;
 }
 
 .luvelo-widget .lv-attachment-button:disabled {
@@ -493,103 +443,24 @@
     border-radius: 8px;
 }
 
-/* Embedded container mode (default for OutSystems Container mount) */
-
-.luvelo-widget.luvelo-embedded {
-    width: 100%;
-    height: 100%;
-    min-height: 420px;
-    display: flex;
-    flex-direction: column;
-}
-
-.luvelo-widget.luvelo-embedded .luvelo-panel {
-    position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
-    left: auto;
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    border-radius: 14px;
-    border: 1px solid #e1e7ed;
-    box-shadow: none;
-    z-index: 1;
-}
-
-.luvelo-widget.luvelo-embedded.luvelo-no-header .luvelo-panel {
-    border: none;
-    border-radius: 0;
-}
-
-.luvelo-widget.luvelo-embedded .luvelo-header {
-    height: 68px;
-    min-height: 68px;
-    padding: 12px 18px;
-    gap: 12px;
-}
-
-.luvelo-widget.luvelo-embedded .luvelo-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.2);
-}
-
-.luvelo-widget.luvelo-embedded .luvelo-title {
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.5;
-}
-
 /* Mobile responsiveness */
 
 @media (max-width: 480px) {
 
-    .luvelo-widget:not(.luvelo-embedded) .luvelo-panel {
-        top: 12px;
+    .luvelo-widget .luvelo-panel {
         right: 12px;
-        bottom: 92px;
-        left: 12px;
+        bottom: 12px;
 
-        width: auto;
-        height: auto;
+        width: calc(100vw - 24px);
+        height: calc(100dvh - 24px);
+
         max-width: none;
         max-height: none;
     }
 
-    .luvelo-widget:not(.luvelo-embedded) .luvelo-launcher {
+    .luvelo-widget .luvelo-launcher {
         right: 20px;
         bottom: 20px;
-        width: 64px;
-        height: 64px;
-    }
-
-    .luvelo-widget:not(.luvelo-embedded) .luvelo-launcher svg {
-        width: 42px;
-        height: 42px;
-    }
-
-    .luvelo-widget:not(.luvelo-embedded) .luvelo-header {
-        gap: 8px;
-        padding-right: 12px;
-        padding-left: 12px;
-    }
-
-    .luvelo-widget:not(.luvelo-embedded) .luvelo-brand {
-        gap: 8px;
-    }
-
-    .luvelo-widget:not(.luvelo-embedded) .luvelo-brand-name,
-    .luvelo-widget:not(.luvelo-embedded) .luvelo-title {
-        font-size: clamp(14px, 3.5vw, 18px);
-    }
-
-    .luvelo-widget:not(.luvelo-embedded) .luvelo-brand-sparkles svg {
-        width: 24px;
-        height: 24px;
     }
 }
 
@@ -675,3 +546,57 @@
 .luvelo-widget .luvelo-attachment-progress {
     margin-bottom: 10px;
 }
+
+/* Embedded container mode (default for OutSystems Container mount) */
+
+.luvelo-widget.luvelo-embedded {
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+}
+
+.luvelo-widget.luvelo-embedded .luvelo-panel {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 14px;
+    border: 1px solid #e1e7ed;
+    box-shadow: none;
+    z-index: 1;
+}
+
+.luvelo-widget.luvelo-embedded.luvelo-no-header .luvelo-panel {
+    border: none;
+    border-radius: 0;
+}
+
+.luvelo-widget.luvelo-embedded .luvelo-header {
+    height: 68px;
+    min-height: 68px;
+    padding: 12px 18px;
+    gap: 12px;
+}
+
+.luvelo-widget.luvelo-embedded .luvelo-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.luvelo-widget.luvelo-embedded .luvelo-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+/* Mobile responsiveness */
+

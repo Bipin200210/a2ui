@@ -47,8 +47,14 @@
     container[OBSERVER_PROPERTY] = cleanupObserver;
     cleanupObserver.observe(document.body, { childList: true, subtree: true });
 
+    // Pass the screen's patient Health ID (JS node input "PatientHealthId").
+    const patientHealthId = String(
+        (typeof $parameters !== "undefined" && $parameters.PatientHealthId) || ""
+    ).trim();
+
     embed.setContext({
         source: "OutSystems",
+        patientHealthId: patientHealthId,
         application: "Sandbox_Solverines",
         screen: "OpenGuiTest",
         data: {},
@@ -60,7 +66,7 @@
             return;
         }
 
-        embed.mount(mountId, "", {
+        embed.mount(mountId, patientHealthId, {
             mode: "floating",
             transport: "cloud",
             hideHeader: false,
