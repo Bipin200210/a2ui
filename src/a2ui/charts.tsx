@@ -3,8 +3,8 @@ import { useId, useMemo, useState } from "react";
 export type Slice = { label: string; value: number; color?: string };
 export type Point = { label: string; value: number };
 
-/** Categorical palette, distinguishable in order; accent first. */
-const PALETTE = ["#BE1230", "#2563EB", "#0D9488", "#D97706", "#7C3AED", "#DB2777", "#0891B2", "#65A30D"];
+/** Crimson-shade palette (primary #BE1230 first), alternating dark/light so neighbours stay distinct. */
+const PALETTE = ["#BE1230", "#E0475F", "#F28B9B", "#8E0E24", "#FBC4CD", "#D96A7D", "#5E0918", "#F5A3B1"];
 
 const clean = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0);
 const fmt = (v: number, unit?: string) => `${Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1)}${unit ? ` ${unit}` : ""}`;
@@ -91,7 +91,7 @@ export function RadialChart({ title, unit, data, donut, centerLabel }: {
 }
 
 export function BarChart({ title, unit, data }: { title?: string; unit?: string; data: Slice[] }) {
-    const items = data.map((d, i) => ({ ...d, value: clean(d.value), color: d.color || PALETTE[0], i }));
+    const items = data.map((d, i) => ({ ...d, value: clean(d.value), color: d.color, i }));
     const max = Math.max(...items.map((d) => d.value), 0) || 1;
     return (
         <Frame title={title}>
@@ -100,7 +100,7 @@ export function BarChart({ title, unit, data }: { title?: string; unit?: string;
                     <div key={d.i} className="la-bar-col" title={`${d.label}: ${fmt(d.value, unit)}`}>
                         <span className="la-bar-val">{fmt(d.value)}</span>
                         <div className="la-bar-track">
-                            <div className="la-bar" style={{ height: `${(d.value / max) * 100}%`, background: d.color }} />
+                            <div className="la-bar" style={{ height: `${(d.value / max) * 100}%`, ...(d.color ? { background: d.color } : {}) }} />
                         </div>
                         <span className="la-bar-label">{d.label}</span>
                     </div>
@@ -134,6 +134,7 @@ export function LineChart({ title, unit, data, area }: { title?: string; unit?: 
     const line = geo.map((g) => `${g.x},${g.y}`).join(" ");
     const fill = geo.length > 1 ? `M${geo[0].x},${B} L${geo.map((g) => `${g.x},${g.y}`).join(" L")} L${geo[geo.length - 1].x},${B} Z` : "";
     const every = Math.max(1, Math.ceil(data.length / 7));
+    const tip = hover ?? (geo.length ? geo.length - 1 : null);
     return (
         <Frame title={title}>
             <div className="la-chart">
@@ -158,7 +159,7 @@ export function LineChart({ title, unit, data, area }: { title?: string; unit?: 
                     {area && fill ? <path d={fill} fill={`url(#${gid})`} /> : null}
                     <polyline points={line} fill="none" className="la-line" />
                     {geo.map((g, i) => (
-                        <circle key={i} cx={g.x} cy={g.y} r={hover === i ? 5 : area ? 0 : 3.5} className="la-dot" />
+                        <circle key={i} cx={g.x} cy={g.y} r={tip === i ? 5 : area ? 0 : 3.5} className="la-dot" />
                     ))}
                     {geo.map((g, i) => (
                         <rect key={`h${i}`} x={g.x - 12} y={T - 8} width={24} height={B - T + 16} fill="transparent"
@@ -168,9 +169,9 @@ export function LineChart({ title, unit, data, area }: { title?: string; unit?: 
                         i % every === 0 ? <text key={`t${i}`} x={g.x} y={H - 10} textAnchor="middle" className="la-axis">{g.p.label}</text> : null
                     )}
                 </svg>
-                {hover !== null && geo[hover] ? (
-                    <div className="la-tip" style={{ left: `${(geo[hover].x / W) * 100}%`, top: `${(geo[hover].y / H) * 100}%` }}>
-                        {geo[hover].p.label}: <b>{fmt(geo[hover].v, unit)}</b>
+                {tip !== null && geo[tip] ? (
+                    <div className="la-tip" style={{ left: `${(geo[tip].x / W) * 100}%`, top: `${(geo[tip].y / H) * 100}%` }}>
+                        {geo[tip].p.label}: <b>{fmt(geo[tip].v, unit)}</b>
                     </div>
                 ) : null}
             </div>
