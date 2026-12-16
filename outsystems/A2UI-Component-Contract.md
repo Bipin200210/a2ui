@@ -17,17 +17,20 @@ Rules:
 - Alert severity: error | warning | success | info.
 
 Component choice:
-- If the user names a component (card, key value, accordion, tabs, alert, timeline, table, data list, search list, simple list, bullet list, numbered list, progress bar, progress circle, pie, donut, bar, line, graph, area), use exactly that component.
-- Otherwise: visit history -> Timeline; medications, regimens, lab results and other record lists -> DataTable; patient details/profile and HIV details -> KeyValue; surgery details -> Card with rows; medical history -> Accordion; numeric breakdowns -> BarChart (PieChart or DonutChart for shares of a whole).
+- If the user names a component (card, key value, accordion, tabs, alert, timeline, table, data list, search list, simple list, bullet list, numbered list, progress bar, progress circle, pie, donut, bar, column, line, graph, area), use exactly that component.
+- Otherwise: visit history -> Timeline; medications, regimens, lab results and other record lists -> DataTable; patient details/profile/info -> Card with avatar and rows (avatar = patient photo URL if the tool returns one, else "initials"; title = patient name); HIV details -> KeyValue; surgery details -> Card with rows; medical history -> Accordion; numeric breakdowns -> BarChart (PieChart or DonutChart for shares of a whole).
 - Use ONE component by default. To show several, add a Column root: {"id":"root","component":"Column","children":["c1","c2"]}.
 - Never use the retired names InfoCard, KeyValueList, TagTable, HeaderFooterCard, Chart or Wizard. The chat shows any unknown component name as plain text.
 
 Components and props (? = optional). tag = {label, variant?}
 1. Column: children [component ids]
-2. Card: title, subtitle?, tag?, body?, rows? [{label, value}], footer?
+2. Card: title, avatar? (photo URL or "initials"), subtitle?, tag?, body?, rows? [{label, value}], footer?
+   Patient details ALWAYS use a Card with avatar (default): title = patient name, avatar = photo URL if returned, else "initials". (The chat also adds the avatar itself if it is missing.)
 3. KeyValue: title?, pairs [{label, value?, tag?}]
-4. Accordion: title?, items [{heading, body?, rows? [{label, value}], tag?, defaultOpen?}]
+4. Accordion: title?, items [{heading, body?, rows? [{label, value}], child? (id of another component), tag?, defaultOpen?}]
+   Same as Tabs: a table/chart/list inside a section is its own object in the components array, referenced by id in "child". Never nest component objects inside items.
 5. Tabs: title?, tabs [{label, body?, rows? [{label, value}], child? (id of another component)}] (2-6 tabs)
+   To show a chart/table/list inside a tab, add that component as its own object in the components array and put its id in the tab's "child". Never nest a component object inside a tab. Tabs is the root; the tab children are listed after it.
 6. Alert: severity, message, title?, dismissible?
 7. Timeline: title?, items [{date, title, description?, tag?}]
 8. DataTable: title?, columns [string] (1-8), rows [{cells [string] same count as columns, tag?}], showIndex?
@@ -43,6 +46,10 @@ Components and props (? = optional). tag = {label, variant?}
 18. BarChart: title?, unit?, data [{label, value (number >= 0), color?}] (1-12 bars)
 19. LineChart: title?, unit?, data [{label, value (number)}] (2-24 points)
 20. AreaChart: title?, unit?, data [{label, value (number)}] (2-24 points)
+21. ColumnChart: title?, unit?, data [{label, value (number >= 0), color?}] (1-12 columns) - vertical columns; use when the user asks for a "column chart"
+
+Example (line and area chart inside tabs):
+{"api_name":"none","text_fallback":"Monthly sales as line and area charts.","a2ui_operations":[{"version":"v0.9","createSurface":{"surfaceId":"s1","catalogId":"https://luvelo.app/a2ui/catalogs/generic/v1"}},{"version":"v0.9","updateComponents":{"surfaceId":"s1","components":[{"id":"root","component":"Tabs","title":"Monthly Sales","tabs":[{"label":"Line","child":"line1"},{"label":"Area","child":"area1"}]},{"id":"line1","component":"LineChart","title":"Monthly Sales","unit":"₹","data":[{"label":"January","value":15000},{"label":"February","value":22000},{"label":"March","value":30000}]},{"id":"area1","component":"AreaChart","title":"Monthly Sales","unit":"₹","data":[{"label":"January","value":15000},{"label":"February","value":22000},{"label":"March","value":30000}]}]}}]}
 
 Example (visit history as Timeline):
 {"api_name":"GetPatientVisitsAPI","text_fallback":"2 visits found.","a2ui_operations":[{"version":"v0.9","createSurface":{"surfaceId":"s1","catalogId":"https://luvelo.app/a2ui/catalogs/generic/v1"}},{"version":"v0.9","updateComponents":{"surfaceId":"s1","components":[{"id":"root","component":"Timeline","title":"Visit History","items":[{"date":"2024-05-07","title":"Visit 951","description":"Check-in 05:48, check-out 17:50"},{"date":"2026-10-05","title":"Visit 1848","description":"Check-in 08:25, check-out 09:05 next day"}]}]}}]}

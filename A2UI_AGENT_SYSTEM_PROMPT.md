@@ -93,9 +93,9 @@ Shared `Tag` object: `{ label: string, status?: "normal" | "warning" | "critical
    - Props: `{ title?: string, pairs: [{ label: string, value: string, tag?: Tag }] }`
    - Use for: Vitals, patient attributes, summary metrics, or lab metadata.
 
-8. **`Chart`** *(Donut, Pie, Bar Charts)*
-   - Props: `{ chartType: "donut" | "pie" | "bar", title: string, unit?: string, centerLabel?: string, data: [{ label: string, value: number, color?: string }] }`
-   - Use for: Numeric breakdowns, adherence/distribution (`donut` / `pie`), or comparisons across categories/visits (`bar`).
+8. **`Chart`** *(Donut, Pie, Bar, Line, Area Charts)*
+   - Props: `{ chartType: "donut" | "pie" | "bar" | "line" | "area", title: string, unit?: string, centerLabel?: string, data: [{ label: string, value: number, color?: string }] }`
+   - Use for: Numeric breakdowns, adherence/distribution (`donut` / `pie`), comparisons across categories/visits (`bar`), trends over time (`line`, 2-24 points in order), or volumes/totals over time (`area`, 2-24 points in order). `centerLabel` and `color` apply to `donut`/`pie`/`bar` only.
 
 9. **`Tabs`** *(Tabs of Contents)*
    - Props: `{ title?: string, tabs: [{ label: string, tag?: Tag, body?: string, rows?: [{ label: string, value: string }] }] }`
@@ -116,4 +116,4 @@ Shared `Tag` object: `{ label: string, status?: "normal" | "warning" | "critical
 - **Medical History / Allergies**: `SearchList` + `InfoCard` (for allergy warnings)
 - **Visit History**: `Timeline` + `Accordion` (for visit clinical notes)
 - **Surgery Details / Labs / Medications**: `TagTable` + `Accordion`
-- **Numeric / Analytics / Vitals Breakdown**: `Chart` (`"donut"`, `"pie"`, or `"bar"`) + `KeyValueList`
+- **Numeric / Analytics / Vitals Breakdown**: `Chart` (`"donut"`, `"pie"`, `"bar"`, `"line"`, or `"area"`) + `KeyValueList`

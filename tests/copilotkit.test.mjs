@@ -261,7 +261,7 @@ test("Built dist/copilotkit.js bundle exposes CopilotKitEmbed and removes Open G
 
 test("A2UI catalog defines Card, Accordion, ProgressCircle and Timeline", async () => {
     const { luveloA2uiDefinitions, LUVELO_A2UI_COMPONENT_NAMES } = await import("../src/a2ui/definitions.ts");
-    for (const name of ["Card", "Accordion", "ProgressCircle", "Timeline", "Column", "PieChart", "DonutChart", "BarChart", "LineChart", "AreaChart", "DataTable", "DataList", "SimpleList", "BulletList", "NumberedList", "Tabs", "Alert", "KeyValue", "ProgressBar", "SearchList"]) {
+    for (const name of ["Card", "Accordion", "ProgressCircle", "Timeline", "Column", "PieChart", "DonutChart", "BarChart", "LineChart", "AreaChart", "ColumnChart", "DataTable", "DataList", "SimpleList", "BulletList", "NumberedList", "Tabs", "Alert", "KeyValue", "ProgressBar", "SearchList"]) {
         assert.equal(LUVELO_A2UI_COMPONENT_NAMES.includes(name), true, name);
     }
     assert.equal(luveloA2uiDefinitions.ProgressCircle.props.safeParse({ value: 75 }).success, true);
@@ -324,4 +324,67 @@ test("A2UI catalog accepts the List and SearchTable components", async () => {
         const env = readA2UIEnvelope(JSON.stringify({ text_fallback: "x", a2ui_operations: [{ updateComponents: { surfaceId: "s1", components: [{ id: "root", component: name, ...props }] } }] }));
         assert.ok(env, name);
     }
+});
+
+test("readA2UIEnvelope hoists inline Tabs content into referenced components", async () => {
+    const { readA2UIEnvelope } = await import("../src/a2ui/envelope.ts");
+    const data = [{ label: "Jan", value: 1 }, { label: "Feb", value: 2 }];
+    const env = readA2UIEnvelope(JSON.stringify({ text_fallback: "fb", a2ui_operations: [
+        { version: "v0.9", createSurface: { surfaceId: "s1", catalogId: "x" } },
+        { version: "v0.9", updateComponents: { surfaceId: "s1", components: [
+            { id: "root", component: "Tabs", tabs: [
+                { label: "Line", child: { component: "LineChart", data } },
+                { label: "Both", children: [{ component: "AreaChart", data }, { component: "BarChart", data }] },
+            ] },
+        ] } },
+    ] }));
+    assert.ok(env);
+    const comps = env.operations[1].updateComponents.components;
+    const tabs = comps.find((c) => c.id === "root").tabs;
+    const byId = new Map(comps.map((c) => [c.id, c]));
+    assert.equal(byId.get(tabs[0].child).component, "LineChart");
+    assert.equal(byId.get(tabs[1].child).component, "Column");
+    assert.deepEqual(byId.get(tabs[1].child).children.map((id) => byId.get(id).component), ["AreaChart", "BarChart"]);
+});
+
+test("readA2UIEnvelope normalizes Accordion sections with alternate keys and inline content", async () => {
+    const { readA2UIEnvelope } = await import("../src/a2ui/envelope.ts");
+    const env = readA2UIEnvelope(JSON.stringify({ text_fallback: "fb", a2ui_operations: [
+        { version: "v0.9", createSurface: { surfaceId: "s1", catalogId: "x" } },
+        { version: "v0.9", updateComponents: { surfaceId: "s1", components: [
+            { id: "root", component: "Accordion", sections: [
+                { title: "Notes", content: "Stable." },
+                { title: "Meds", child: { component: "DataTable", columns: ["Drug"], rows: [{ cells: ["A"] }] } },
+            ] },
+        ] } },
+    ] }));
+    assert.ok(env);
+    const comps = env.operations[1].updateComponents.components;
+    const items = comps.find((c) => c.id === "root").items;
+    assert.deepEqual(items[0], { heading: "Notes", body: "Stable." });
+    assert.equal(comps.find((c) => c.id === items[1].child).component, "DataTable");
+});
+
+test("patient details get an avatar card by default", async () => {
+    const { readA2UIEnvelope } = await import("../src/a2ui/envelope.ts");
+    const wrap = (c) => readA2UIEnvelope(JSON.stringify({ text_fallback: "fb", a2ui_operations: [
+        { version: "v0.9", createSurface: { surfaceId: "s1", catalogId: "x" } },
+        { version: "v0.9", updateComponents: { surfaceId: "s1", components: [c] } }] })).operations[1].updateComponents.components[0];
+    // Card without avatar -> initials of the name row, name becomes the title
+    const a = wrap({ id: "root", component: "Card", title: "Patient Details", rows: [{ label: "Name", value: "John Smith" }, { label: "Age", value: "54" }] });
+    assert.equal(a.avatar, "John Smith");
+    assert.equal(a.title, "John Smith");
+    assert.equal(a.subtitle, "Patient Details");
+    assert.deepEqual(a.rows, [{ label: "Age", value: "54" }]);
+    // KeyValue patient details -> Card with photo avatar
+    const b = wrap({ id: "root", component: "KeyValue", title: "Patient", pairs: [{ label: "Patient Name", value: "Ann Lee" }, { label: "Gender", value: "F" }, { label: "Photo URL", value: "https://x/p.jpg" }] });
+    assert.equal(b.component, "Card");
+    assert.equal(b.avatar, "https://x/p.jpg");
+    assert.deepEqual(b.rows, [{ label: "Gender", value: "F" }]);
+    // Card titled with the name already -> initials avatar
+    const c = wrap({ id: "root", component: "Card", title: "John Smith", rows: [{ label: "DOB", value: "1970-01-01" }] });
+    assert.equal(c.avatar, "initials");
+    // Agent-chosen avatar and unrelated KeyValue are untouched
+    assert.equal(wrap({ id: "root", component: "Card", title: "X", avatar: "https://y", rows: [{ label: "Age", value: "1" }] }).avatar, "https://y");
+    assert.equal(wrap({ id: "root", component: "KeyValue", pairs: [{ label: "Viral load", value: "<50" }] }).component, "KeyValue");
 });

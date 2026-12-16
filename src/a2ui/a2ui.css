@@ -199,3 +199,8 @@
 .la-fallback { white-space: pre-wrap; font-size: 13px; line-height: 1.5; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 12px; background: #fff; }
 
 .la-rlist { max-height: none; overflow: visible; }
+
+/* Card avatar (patient / person cards) */
+.la-avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: #FCE7EB; color: #BE1230; font-size: 14px; font-weight: 700; border: 1px solid var(--la-border); }
+.la-head:has(.la-avatar) { align-items: center; }
+.la-head:has(.la-avatar) .la-title { margin-bottom: 2px; }

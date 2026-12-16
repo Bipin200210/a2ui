@@ -35,9 +35,10 @@ export const luveloA2uiDefinitions = {
         }),
     },
     Card: {
-        description: "General information card: title, optional subtitle, tag, body text, label/value rows and footer.",
+        description: "General information card: title, optional subtitle, tag, body text, label/value rows and footer. For a patient or person, set avatar to show a round avatar beside the title.",
         props: z.object({
             title: z.string(),
+            avatar: z.string().optional().describe("Photo URL (https:// or data:image), or \"initials\" to show the title's initials, or the person's name to show its initials. Use for patient or person cards."),
             subtitle: z.string().optional(),
             tag: tag.optional(),
             body: z.string().optional(),
@@ -54,6 +55,7 @@ export const luveloA2uiDefinitions = {
                     heading: z.string(),
                     body: z.string().optional(),
                     rows: z.array(row).optional(),
+                    child: z.string().optional().describe("Id of another component (table, chart, list) to show inside this section"),
                     tag: tag.optional(),
                     defaultOpen: z.boolean().optional(),
                 })
@@ -106,6 +108,14 @@ export const luveloA2uiDefinitions = {
             title: z.string().optional(),
             unit: z.string().optional(),
             data: z.array(slice).describe("1-12 bars, values >= 0"),
+        }),
+    },
+    ColumnChart: {
+        description: "Column chart: vertical columns comparing values across categories or periods (e.g. monthly counts). Use when the user asks for a column chart.",
+        props: z.object({
+            title: z.string().optional(),
+            unit: z.string().optional(),
+            data: z.array(slice).describe("1-12 columns, values >= 0"),
         }),
     },
     LineChart: {

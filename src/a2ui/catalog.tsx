@@ -4,6 +4,7 @@ import { LUVELO_A2UI_CATALOG_ID, luveloA2uiDefinitions } from "./definitions";
 import { BarChart, LineChart, RadialChart, type Point, type Slice } from "./charts";
 import { DataList, DataTable, NumberedList, PlainList, RecordList } from "./lists";
 import { Alert } from "./feedback";
+import { Avatar } from "./avatar";
 import { ProgressBars, SearchList } from "./progress-search";
 import "./a2ui.css";
 
@@ -32,9 +33,9 @@ function Rows({ rows }: { rows: Row[] }) {
     );
 }
 
-type AccordionItem = { heading: string; body?: string; rows?: Row[]; tag?: Tag; defaultOpen?: boolean };
+type AccordionItem = { heading: string; body?: string; rows?: Row[]; child?: string; tag?: Tag; defaultOpen?: boolean };
 
-function AccordionView({ title, items }: { title?: string; items: AccordionItem[] }) {
+function AccordionView({ title, items, renderChild }: { title?: string; items: AccordionItem[]; renderChild: (id: string) => React.ReactNode }) {
     const [open, setOpen] = useState<Set<number>>(
         () => new Set(items.flatMap((it, i) => (it.defaultOpen ? [i] : [])))
     );
@@ -62,6 +63,8 @@ function AccordionView({ title, items }: { title?: string; items: AccordionItem[
                             <div className="la-acc-body">
                                 {it.body ? <p>{it.body}</p> : null}
                                 <Rows rows={arr<Row>(it.rows)} />
+                                {it.child ? <div className="la-tab-child">{renderChild(it.child)}</div> : null}
+                                {!it.body && !arr(it.rows).length && !it.child ? <p className="la-sub">No details.</p> : null}
                             </div>
                         ) : null}
                     </div>
@@ -117,6 +120,7 @@ export const luveloA2uiCatalog = createCatalog(
         Card: ({ props }) => (
             <div className="la-card">
                 <div className="la-head">
+                    {props.avatar ? <Avatar src={String(props.avatar)} name={String(props.title ?? "")} /> : null}
                     <div className="la-grow">
                         <div className="la-title">{props.title}</div>
                         {props.subtitle ? <div className="la-sub">{props.subtitle}</div> : null}
@@ -128,7 +132,7 @@ export const luveloA2uiCatalog = createCatalog(
                 {props.footer ? <div className="la-footer">{props.footer}</div> : null}
             </div>
         ),
-        Accordion: ({ props }) => <AccordionView title={props.title} items={arr<AccordionItem>(props.items)} />,
+        Accordion: ({ props, children }) => <AccordionView title={props.title} items={arr<AccordionItem>(props.items)} renderChild={(id) => children(id)} />,
         ProgressCircle: ({ props }) => {
             const max = num(props.max, 100) || 100;
             const pct = Math.max(0, Math.min(100, Math.round((num(props.value) / max) * 100)));
@@ -169,6 +173,7 @@ export const luveloA2uiCatalog = createCatalog(
             <RadialChart title={props.title} unit={props.unit} centerLabel={props.centerLabel} data={arr<Slice>(props.data)} donut />
         ),
         BarChart: ({ props }) => <BarChart title={props.title} unit={props.unit} data={arr<Slice>(props.data)} />,
+        ColumnChart: ({ props }) => <BarChart title={props.title} unit={props.unit} data={arr<Slice>(props.data)} />,
         LineChart: ({ props }) => <LineChart title={props.title} unit={props.unit} data={arr<Point>(props.data)} />,
         AreaChart: ({ props }) => <LineChart title={props.title} unit={props.unit} data={arr<Point>(props.data)} area />,
         DataTable: ({ props }) => (
