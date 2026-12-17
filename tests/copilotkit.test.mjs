@@ -236,6 +236,10 @@ test("Built dist/copilotkit.js bundle exposes CopilotKitEmbed and removes Open G
     assert.equal(bundle.includes("luvelo-af-1-dev"), false);
     assert.equal(bundle.includes("AGUIAdapter/RunAgent"), false);
     assert.equal(bundle.includes("[A2UI DEBUG]"), false);
+    assert.equal(bundle.includes("[Luvelo AG-UI]"), false);
+    assert.equal(bundle.includes("agent-activity-fixture.invalid"), false);
+    assert.equal(bundle.includes("This response came from the local activity fixture."), false);
+    assert.equal(bundle.includes("Request submitted"), true);
     assert.equal(bundle.includes("luveloCatalog"), false);
     assert.equal(bundle.includes("GetPatientDetailsAPI"), false);
     assert.equal(bundle.includes("A2UIResponse"), false);

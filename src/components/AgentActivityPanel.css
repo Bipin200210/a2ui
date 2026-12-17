@@ -1,0 +1,83 @@
+.lv-agent-activity {
+    width: min(100%, 36rem);
+    box-sizing: border-box;
+    border: 1px solid #eadde0;
+    border-radius: 12px;
+    background: #fff8f9;
+    color: #623840;
+    font: 13px/1.5 "Segoe UI", Arial, sans-serif;
+}
+
+.lv-agent-activity-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lv-agent-activity-toggle:focus-visible {
+    outline: 2px solid var(--luvelo-primary-dark, #bf414b);
+    outline-offset: 2px;
+}
+
+.lv-agent-activity-title {
+    flex: 1;
+    font-weight: 600;
+}
+
+.lv-agent-activity-time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.lv-agent-activity-chevron {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    margin: 0 0.2rem 0.2rem 0.1rem;
+}
+
+.lv-agent-activity-toggle[aria-expanded="true"] .lv-agent-activity-chevron {
+    transform: rotate(225deg);
+    margin-bottom: 0;
+}
+
+.lv-agent-activity-details {
+    padding: 0 0.75rem 0.65rem;
+}
+
+.lv-agent-activity-details p,
+.lv-agent-activity-details ol {
+    margin: 0;
+}
+
+.lv-agent-activity-details ol {
+    list-style: none;
+    padding: 0 0 0 0.65rem;
+    border-left: 2px solid #eadde0;
+}
+
+.lv-agent-activity-details li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.15rem 0;
+}
+
+.lv-agent-activity-details small {
+    margin-inline-start: 0.25rem;
+}
+
+.lv-agent-activity-details .lv-agent-activity-timing-note {
+    margin-bottom: 0.35rem;
+}

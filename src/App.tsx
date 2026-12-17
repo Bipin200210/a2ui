@@ -7,9 +7,11 @@ import {
     useEffect,
     useCallback,
     useMemo,
+    useSyncExternalStore,
     type ComponentProps,
     type ReactNode,
 } from "react";
+import { EventType } from "@ag-ui/core";
 import {
     CopilotKitProvider,
     CopilotChat,
@@ -41,6 +43,8 @@ import SpeechToTextButton from "./components/SpeechToTextButton";
 import MedicalQuestionResults from "./components/MedicalQuestionResults";
 import FollowUpQuestions from "./components/FollowUpQuestions";
 import DiagnosisResults from "./components/DiagnosisResults";
+import AgentActivityPanel from "./components/AgentActivityPanel";
+import { createAgentActivityTracker, type AgentActivity } from "./agentActivity";
 import { parseAgentResponse } from "./components/diagnosisParsers";
 import "@copilotkit/react-core/v2/styles.css";
 import "./App.css";
@@ -202,9 +206,24 @@ interface ChatInputBridge {
     canEdit: () => boolean;
     registerWelcomeControls: (controls: WelcomeInputControls) => () => void;
     submitUserMessage: (runSubmit: () => Promise<void>) => Promise<boolean>;
+    cancelActivity: () => void;
 }
 
 const ChatInputBridgeContext = createContext<ChatInputBridge | null>(null);
+const AgentActivitiesContext = createContext<readonly AgentActivity[]>([]);
+
+function AgentActivityProvider({ tracker, children }: {
+    tracker: ReturnType<typeof createAgentActivityTracker>;
+    children: ReactNode;
+}) {
+    const activities = useSyncExternalStore(tracker.subscribe, tracker.getSnapshot);
+    return <AgentActivitiesContext.Provider value={activities}>{children}</AgentActivitiesContext.Provider>;
+}
+
+function LatestAgentActivity() {
+    const activity = useContext(AgentActivitiesContext).at(-1);
+    return activity ? <AgentActivityPanel key={activity.id} activity={activity} /> : null;
+}
 
 function LuveloChatInput(props: ChatInputProps) {
     const bridge = useContext(ChatInputBridgeContext);
@@ -269,17 +288,21 @@ function LuveloChatInput(props: ChatInputProps) {
                 {...props}
                 value={draft}
                 onChange={(value) => changeRef.current(value)}
-                onSubmitMessage={async (...args) => {
+                onStop={props.onStop && (() => {
+                    bridge?.cancelActivity();
+                    props.onStop?.();
+                })}
+                onSubmitMessage={onSubmitProp && (async (...args) => {
                     if (bridge && !bridge.canEdit()) return;
                     if (!controlled) changeRef.current("");
                     if (!bridge) {
-                        await onSubmitProp?.(...args);
+                        await onSubmitProp(...args);
                         return;
                     }
                     await bridge.submitUserMessage(async () => {
-                        await onSubmitProp?.(...args);
+                        await onSubmitProp(...args);
                     });
-                }}
+                })}
                 addMenuButton={SpeechToolbar}
                 sendButton={SpeechSendToolbar}
             />
@@ -361,6 +384,7 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
     requestHypothesis: (content: string) => Promise<string>;
     hiddenRequests: ReadonlySet<string>;
 }) {
+    const activities = useContext(AgentActivitiesContext);
     const scrollRef = useRef<HTMLDivElement>(null);
     const followBottom = useRef(true);
     const lastVisibleResponse = useRef<string | undefined>(undefined);
@@ -412,6 +436,7 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
         | { kind: "medical"; key: string; content: string }
         | { kind: "a2ui"; key: string; envelope: A2UIEnvelope }
         | { kind: "a2ui-loading"; key: string }
+        | { kind: "activity"; key: string; activity: AgentActivity }
     > = [];
     let pending: ChatMessage[] = [];
     const flush = () => {
@@ -427,6 +452,13 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
 
     let currentUserId = "";
     let originalDescription = "";
+    const activityByUser = new Map(activities.map(activity => [activity.userMessageId, activity]));
+    const placedActivities = new Set<number>();
+    const placeActivity = (activity: AgentActivity) => {
+        flush();
+        placedActivities.add(activity.id);
+        rows.push({ kind: "activity", key: `activity-${activity.id}`, activity });
+    };
     messages.forEach((message, index) => {
         if (message.role === "user") {
             currentUserId = message.id;
@@ -437,14 +469,16 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
             originalDescription = improve?.[1]?.trim() || refine?.[1]?.trim() || text.trim();
             if (improve && /Improve Result:\s*true/i.test(text)) {
                 pending.push({ ...message, content: "Improve Results" });
-                return;
-            }
-            if (refine) {
+            } else if (refine) {
                 const answers = refine[1].split("Additional Clinical Information:").pop() || "";
                 flush();
                 rows.push({ kind: "answers", key: message.id, content: answers.trim() });
-                return;
+            } else {
+                pending.push(message);
             }
+            const activity = activityByUser.get(currentUserId);
+            if (activity) placeActivity(activity);
+            return;
         }
         const isLocalReply = localReplies.has(message.id);
         if (hiddenRequests.has(currentUserId) && !isLocalReply) return;
@@ -509,6 +543,8 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
         }
     });
     flush();
+    const newestActivity = activities.at(-1);
+    if (newestActivity && !placedActivities.has(newestActivity.id)) placeActivity(newestActivity);
 
     // Track only responses actually rendered in the main transcript.
     // Hidden hypothesis requests and tool acknowledgements do not trigger this.
@@ -551,7 +587,9 @@ function ChatTranscript({ messages, isRunning, localReplies, submitClinical, req
             <div className="luvelo-transcript-stack" style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", minWidth: 0 }}>
                 {rows.map(row => (
                     <div key={row.key} style={{ display: "flow-root", flex: "0 0 auto", width: "100%", minWidth: 0, position: "relative" }}>
-                        {row.kind === "diagnosis" ? (
+                        {row.kind === "activity" ? (
+                            <AgentActivityPanel activity={row.activity} />
+                        ) : row.kind === "diagnosis" ? (
                             <DiagnosisResults content={row.content} originalDescription={row.originalDescription} onSubmitClinical={submitClinical} onHypothesisRequest={requestHypothesis} />
                         ) : row.kind === "medical" ? (
                             <MedicalQuestionResults content={row.content} />
@@ -602,18 +640,20 @@ function PatientHealthIdContext({ healthId }: { healthId: string }) {
 function LuveloChat({
     mode = "embedded",
     agentId = AGENT_ID,
+    screenPatientHealthId,
     cloudError,
     clearCloudError,
     hideHeader = false,
 }: {
     mode?: "embedded" | "floating";
     agentId?: string;
+    screenPatientHealthId: string;
     cloudError: string;
     clearCloudError: () => void;
     hideHeader?: boolean;
 }) {
     const isEmbedded = mode === "embedded";
-    const { patient, hasPatientContext } = useClinicalContext();
+    const { context, patient, hasPatientContext } = useClinicalContext();
     const [isOpen, setIsOpen] = useState(() => isEmbedded);
     const [isExpanded, setIsExpanded] = useState(false);
     const activePatientKey = patient ? `${patient.patientId}:${patient.visitId}` : null;
@@ -632,18 +672,92 @@ function LuveloChat({
     const submittingRef = useRef(false);
     const { agent } = useAgent({ agentId });
     const { copilotkit } = useCopilotKit();
+    const activityScope = JSON.stringify([context.contextScope, screenPatientHealthId, context.patientHealthId, patient?.patientId, patient?.visitId]);
+    const [activitySession, setActivitySession] = useState(() => ({
+        agent, scope: activityScope, tracker: createAgentActivityTracker(),
+    }));
+    if (activitySession.agent !== agent || activitySession.scope !== activityScope) {
+        setActivitySession({ agent, scope: activityScope, tracker: createAgentActivityTracker() });
+    }
+    const activityTracker = activitySession.tracker;
+
+    useEffect(() => {
+        if (!import.meta.env.DEV) {
+            const subscription = agent.subscribe(activityTracker.subscriber);
+            return () => subscription.unsubscribe();
+        }
+
+        const knownTypes = new Set<string>(Object.values(EventType));
+        const runs = new Map<string, { number: number; startedAt: number }>();
+        let nextRunNumber = 0;
+        const subscription = agent.subscribe({
+            ...activityTracker.subscriber,
+            onEvent(params) {
+                activityTracker.subscriber.onEvent?.(params);
+                const { event, input } = params;
+                const { type } = event;
+                if (!knownTypes.has(type)) return;
+
+                const now = performance.now();
+                let run = runs.get(input.runId);
+                if (!run) {
+                    run = { number: ++nextRunNumber, startedAt: now };
+                    runs.set(input.runId, run);
+                }
+
+                let category = "other";
+                if (type.startsWith("RUN_")) category = "run";
+                else if (type.startsWith("TOOL_CALL_")) category = "tool";
+                else if (type.startsWith("STEP_")) category = "step";
+                else if (type.startsWith("ACTIVITY_")) category = "activity";
+                else if (type.startsWith("TEXT_MESSAGE_") || type === EventType.MESSAGES_SNAPSHOT) category = "response";
+                else if (type.startsWith("REASONING_")) category = "reasoning";
+
+                // Log only protocol types and local timing/correlation, never payloads or IDs.
+                console.info("[Luvelo AG-UI]", {
+                    category,
+                    type,
+                    run: run.number,
+                    elapsedMs: Math.round(now - run.startedAt),
+                });
+            },
+            onRunFinalized(params) {
+                activityTracker.subscriber.onRunFinalized?.(params);
+                runs.delete(params.input.runId);
+            },
+        });
+
+        return () => subscription.unsubscribe();
+    }, [agent, activityTracker]);
+
+    const trackActivity = useCallback(async (submit: () => void | Promise<void>) => {
+        const latestUserId = () => agent.messages.findLast(message => message.role === "user")?.id;
+        const id = activityTracker.begin(latestUserId());
+        let outcome: "cancelled" | "failed" | undefined;
+        try {
+            await submit();
+        } catch (error) {
+            outcome = classifyTransportError(error).isAbort ? "cancelled" : "failed";
+            throw error;
+        } finally {
+            activityTracker.finish(id, latestUserId(), outcome);
+        }
+    }, [agent, activityTracker]);
+
     const submitClinical = useCallback(async (content: string) => {
         if (processingRef.current || submittingRef.current || agent.isRunning) {
             throw new Error("Another request is in progress.");
         }
         submittingRef.current = true;
         try {
-            agent.addMessage({ id: crypto.randomUUID(), role: "user", content });
-            await copilotkit.runAgent({ agent });
+            await trackActivity(async () => {
+                agent.addMessage({ id: crypto.randomUUID(), role: "user", content });
+                await copilotkit.runAgent({ agent });
+            });
         } finally {
             submittingRef.current = false;
         }
-    }, [agent, copilotkit]);
+    }, [agent, copilotkit, trackActivity]);
     const addAssistantMessage = useCallback((content: string) => {
         const id = crypto.randomUUID();
         localReplies.current.add(id);
@@ -695,11 +809,21 @@ function LuveloChat({
     const CustomChatView = useCallback((props: ChatViewProps) => {
         attachmentCountRef.current = props.attachments?.length ?? 0;
         const messages = props.messages ?? [];
+        const selectSuggestion: ChatViewProps["onSelectSuggestion"] = props.onSelectSuggestion && (async (...args) => {
+            if (processingRef.current || submittingRef.current || agent.isRunning) return;
+            submittingRef.current = true;
+            clearCloudError();
+            try {
+                await trackActivity(() => props.onSelectSuggestion?.(...args));
+            } finally {
+                submittingRef.current = false;
+            }
+        });
         if (messages.length === 0) {
-            return <CopilotChatView {...props} />;
+            return <CopilotChatView {...props} onSelectSuggestion={selectSuggestion} />;
         }
         return (
-            <CopilotChatView {...props}>
+            <CopilotChatView {...props} onSelectSuggestion={selectSuggestion}>
                 {({ input, suggestionView }) => (
                     <div
                         onDragOver={props.onDragOver}
@@ -733,7 +857,7 @@ function LuveloChat({
                 )}
             </CopilotChatView>
         );
-    }, [submitClinical, requestHypothesis]);
+    }, [agent, clearCloudError, trackActivity, submitClinical, requestHypothesis]);
     const canEdit = useCallback(
         () => !processingRef.current && !submittingRef.current,
         []
@@ -758,7 +882,7 @@ function LuveloChat({
                     setIsProcessing(true);
                     setProgressLabel("Sending attachment to CopilotKit Cloud...");
                 }
-                await runSubmit();
+                await trackActivity(runSubmit);
                 return true;
             } catch (error) {
                 const classified = classifyTransportError(error);
@@ -774,7 +898,7 @@ function LuveloChat({
                 submittingRef.current = false;
             }
         },
-        [clearCloudError, addAssistantMessage]
+        [clearCloudError, addAssistantMessage, trackActivity]
     );
     const chatInputBridge = useMemo<ChatInputBridge>(
         () => ({
@@ -782,8 +906,9 @@ function LuveloChat({
             canEdit,
             registerWelcomeControls,
             submitUserMessage,
+            cancelActivity: activityTracker.requestCancellation,
         }),
-        [isProcessing, quickActionRunning, canEdit, registerWelcomeControls, submitUserMessage]
+        [isProcessing, quickActionRunning, canEdit, registerWelcomeControls, submitUserMessage, activityTracker]
     );
 
     const widgetClassName = [
@@ -851,6 +976,7 @@ function LuveloChat({
                     <PatientContextCard patient={patient} onClose={() => setDrawerPatientKey(null)} />
                 )}
                 <main className="luvelo-chat-body" style={patientDrawerVisible ? { display: "none" } : undefined}>
+                    <AgentActivityProvider tracker={activityTracker}>
                     <ChatErrorContext.Provider value={attachmentError || cloudError}>
                     <ChatInputBridgeContext.Provider value={chatInputBridge}>
                     <AttachmentProgressContext.Provider value={{ isProcessing, progressLabel }}>
@@ -914,6 +1040,7 @@ function LuveloChat({
                                     void handleQuickAction(prompt);
                                 }}
                             >
+                                <LatestAgentActivity />
                                 {suggestionView}
                                 {input}
                             </WelcomeScreen>
@@ -923,6 +1050,7 @@ function LuveloChat({
                     </AttachmentProgressContext.Provider>
                     </ChatInputBridgeContext.Provider>
                     </ChatErrorContext.Provider>
+                    </AgentActivityProvider>
                 </main>
             </div>
         </div>
@@ -1141,6 +1269,7 @@ export default function App({
                 <LuveloChat
                     mode={mode}
                     agentId={config.agentId}
+                    screenPatientHealthId={screenPatientHealthId}
                     cloudError={cloudError}
                     clearCloudError={clearCloudError}
                     hideHeader={hideHeader}
